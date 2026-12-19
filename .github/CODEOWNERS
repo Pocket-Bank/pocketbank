@@ -1,0 +1,29 @@
+# Default reviewers
+
+* @Pocket-Bank/pm @Pocket-Bank/devops
+
+# DevOps & Infra
+
+/Dockerfile* @Pocket-Bank/devops
+/docker-compose.yml @Pocket-Bank/devops
+/Makefile @Pocket-Bank/devops
+/.github/ @Pocket-Bank/devops
+/infra/ @Pocket-Bank/devops
+
+# Backend
+
+/services/ @Pocket-Bank/backend
+
+# Frontend
+
+/frontend/ @Pocket-Bank/frontend
+
+# Architecture, ADR & Documentation
+
+/docs/ @Pocket-Bank/pm
+/README.md @Pocket-Bank/pm
+
+# Tests & QA
+
+/tests/load/ @Pocket-Bank/qa-sre @Pocket-Bank/backend
+/chaos/ @Pocket-Bank/qa-sre @Pocket-Bank/devops
