@@ -6,6 +6,18 @@ servers:
   - url: http://localhost:8080/api
 paths:
   /accounts:
+    get:
+      summary: List accounts (up to 200, oldest first)
+      operationId: listAccounts
+      responses:
+        '200':
+          description: The accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Account'
     post:
       summary: Create an account
       operationId: createAccount

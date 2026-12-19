@@ -2,7 +2,7 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
-import { validateTransferRequest, isSameRequest } from './validate.js';
+import { validateTransferRequest, isSameRequest, validateListQuery } from './validate.js';
 import { completeTransfer, startRelay } from './outbox.js';
 
 const pool = new pg.Pool({
@@ -68,6 +68,16 @@ async function setStatus(id: string, status: string, reason: string | null = nul
 }
 
 app.get('/health', async () => ({ status: 'ok' }));
+
+app.get('/transfers', async (req, reply) => {
+  const v = validateListQuery(req.query);
+  if (!v.ok) return reply.code(400).send({ error: v.error });
+  const { rows } = await pool.query(
+    'SELECT * FROM transfers WHERE ($1::uuid IS NULL OR from_account_id = $1::uuid OR to_account_id = $1::uuid) ORDER BY created_at DESC, id LIMIT $2',
+    [v.value.accountId ?? null, v.value.limit],
+  );
+  return rows.map((r) => ({ ...view(r), createdAt: r.created_at }));
+});
 
 app.get('/transfers/:id', async (req, reply) => {
   const { id } = req.params as { id: string };

@@ -6,6 +6,36 @@ servers:
   - url: http://localhost:8080/api
 paths:
   /transfers:
+    get:
+      summary: List transfers, newest first (up to 200)
+      operationId: listTransfers
+      parameters:
+        - name: accountId
+          in: query
+          required: false
+          description: Only transfers where this account is the sender or the receiver.
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 100
+      responses:
+        '200':
+          description: The transfers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransferListItem'
+        '400':
+          $ref: '#/components/responses/Error'
     post:
       summary: Send money from one account to another
       description: >
@@ -108,6 +138,30 @@ components:
         reason:
           type: string
           nullable: true
+    TransferListItem:
+      type: object
+      required: [id, fromAccountId, toAccountId, amountMinor, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        fromAccountId:
+          type: string
+          format: uuid
+        toAccountId:
+          type: string
+          format: uuid
+        amountMinor:
+          type: integer
+        status:
+          type: string
+          enum: [pending, completed, rejected]
+        reason:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
     Rejected:
       type: object
       required: [error, status]

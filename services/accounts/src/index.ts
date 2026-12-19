@@ -37,6 +37,13 @@ app.post('/accounts', async (req, reply) => {
   return reply.code(201).send(rows[0]);
 });
 
+app.get('/accounts', async () => {
+  const { rows } = await pool.query(
+    'SELECT id, owner_name, created_at FROM accounts ORDER BY created_at, id LIMIT 200',
+  );
+  return rows;
+});
+
 app.get('/accounts/:id', async (req, reply) => {
   const { id } = req.params as { id: string };
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

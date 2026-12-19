@@ -56,11 +56,12 @@ for (const file of SPECS) {
 const ajv = new Ajv({ allErrors: true, strict: false });
 addFormats(ajv);
 
-async function call(opId, { params = {}, body, headers = {} } = {}) {
+async function call(opId, { params = {}, query = {}, body, headers = {} } = {}) {
+  const qs = Object.keys(query).length ? '?' + new URLSearchParams(query).toString() : '';
   const o = ops.get(opId);
   if (!o) throw new Error(`operationId ${opId} is not in any OpenAPI file`);
   const urlPath = o.p.replace(/\{(\w+)\}/g, (_, k) => encodeURIComponent(params[k]));
-  const res = await fetch(GW + o.base + urlPath, {
+  const res = await fetch(GW + o.base + urlPath + qs, {
     method: o.method,
     headers: { 'content-type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -120,6 +121,7 @@ verify('createAccount 400', await call('createAccount', { body: {} }), 400);
 verify('getAccount 200', await call('getAccount', { params: { id: ALICE } }), 200);
 verify('getAccount 404', await call('getAccount', { params: { id: NOBODY } }), 404);
 verify('getAccount 400', await call('getAccount', { params: { id: 'abc' } }), 400);
+verify('listAccounts 200', await call('listAccounts'), 200);
 
 console.log('== Transfers ==');
 const key = randomUUID();
@@ -131,6 +133,8 @@ verify('createTransfer 400', await call('createTransfer', { body: { ...tb, amoun
 verify('createTransfer 422', await call('createTransfer', { body: { fromAccountId: fresh ?? NOBODY, toAccountId: BOB, amountMinor: 100 }, headers: { 'Idempotency-Key': randomUUID() } }), 422);
 verify('getTransfer 200', await call('getTransfer', { params: { id: key } }), 200);
 verify('getTransfer 404', await call('getTransfer', { params: { id: randomUUID() } }), 404);
+verify('listTransfers 200', await call('listTransfers', { query: { accountId: ALICE } }), 200);
+verify('listTransfers 400', await call('listTransfers', { query: { accountId: 'abc' } }), 400);
 
 console.log('== Ledger ==');
 verify('getBalance 200', await call('getBalance', { params: { id: ALICE } }), 200);

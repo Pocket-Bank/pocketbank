@@ -46,3 +46,21 @@ export function isSameRequest(
     Number(existing.amount_minor) === req.amount
   );
 }
+
+export type ListFilter = { accountId?: string; limit: number };
+export type ListValidation = { ok: true; value: ListFilter } | { ok: false; error: string };
+
+export function validateListQuery(query: unknown): ListValidation {
+  const { accountId, limit } = (query ?? {}) as { accountId?: unknown; limit?: unknown };
+  if (accountId !== undefined && (typeof accountId !== 'string' || !UUID.test(accountId))) {
+    return { ok: false, error: 'accountId must be a UUID' };
+  }
+  let n = 100;
+  if (limit !== undefined) {
+    n = typeof limit === 'string' && /^\d+$/.test(limit) ? Number(limit) : NaN;
+    if (!Number.isInteger(n) || n < 1 || n > 200) {
+      return { ok: false, error: 'limit must be an integer from 1 to 200' };
+    }
+  }
+  return { ok: true, value: { accountId: accountId as string | undefined, limit: n } };
+}
