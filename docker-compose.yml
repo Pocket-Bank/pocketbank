@@ -91,7 +91,7 @@ services:
       retries: 20
 
   gateway:
-    build: ./gateway
+    build: ./services/gateway
     environment:
       ACCOUNTS_URL: http://accounts:3001
       LEDGER_URL: http://ledger:3002
